@@ -1,0 +1,33 @@
+---
+interface Props { href: string; light?: boolean }
+const { href, light = false } = Astro.props;
+---
+<a class:list={['brand', { 'brand-light': light }]} href={href} aria-label="Blessed Home">
+      <span class="boutique-wordmark" aria-hidden="true">Blessed <span class="boutique-home"><svg viewBox="0 0 32 30" aria-hidden="true">
+          <path fill="currentColor" d="M0 1h11v1.2c-2.8 0-3.3.9-3.3 3.2v19.2c0 2.3.5 3.2 3.3 3.2V29H0v-1.2c2.8 0 3.3-.9 3.3-3.2V5.4c0-2.3-.5-3.2-3.3-3.2Zm21 0h11v1.2c-2.8 0-3.3.9-3.3 3.2v19.2c0 2.3.5 3.2 3.3 3.2V29H21v-1.2c2.8 0 3.3-.9 3.3-3.2V5.4c0-2.3-.5-3.2-3.3-3.2Z"/>
+          <path fill="#E0A84A" d="M14.5 6h3v6.2h8v3h-8V24h-3v-8.8h-8v-3h8Z"/>
+        </svg>ome</span></span>
+    </a>
+
+<style>
+  .boutique-wordmark {
+    color: var(--color-midnight);
+    font-family: var(--font-serif);
+    font-size: clamp(30px, 7.7vw, 39px);
+    font-weight: 630;
+    letter-spacing: -.048em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* Wordmark on dark surfaces (footer): ivory letters, same gold cross. */
+  .brand-light .boutique-wordmark { color: var(--color-ivory); }
+
+  .boutique-home svg {
+    display: inline-block;
+    width: .72em;
+    height: .675em;
+    vertical-align: -.012em;
+    margin-right: .018em;
+  }
+</style>

@@ -1,0 +1,12 @@
+---
+import { imageSet, type Product } from '../data/products';
+import { copy, type Locale } from '../i18n';
+interface Props { product: Product; locale: Locale; sizes: string; priority?: boolean }
+const { product, locale, sizes, priority = false } = Astro.props;
+const local = product.image ? imageSet(product.image) : undefined;
+const src = local?.src ?? product.imageUrl ?? '/images/blessed-home-mark.svg';
+---
+<figure class="product-image">
+  <img src={src} srcset={local?.srcSet} sizes={sizes} width="480" height="480" alt={product.alt[locale]} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />
+  {local && !product.photo && <figcaption class="art-label">{copy[locale].concept}</figcaption>}
+</figure>

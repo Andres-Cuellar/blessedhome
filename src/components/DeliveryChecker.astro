@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import { copy, type Locale } from '../i18n';
+import { delivery } from '../lib/commerce';
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+---
+<section id="delivery" class="section site-shell" data-reveal>
+  <div class="delivery-panel">
+    <div>
+      <p class="eyebrow location"><Icon name="pin" size={18} />{t.local}</p>
+      <h2>{t.localTitle}</h2>
+      <p>{t.localText}</p>
+    </div>
+    <div>
+      <form id="zip-checker" novalidate
+        data-zips={JSON.stringify(delivery.verifiedZipCodes)} data-error={t.zipError}
+        data-pending={t.zipPending} data-covered={t.zipCovered} data-outside={t.zipOutside}>
+        <label for="zip">{t.zip}</label>
+        <div class="zip-fields">
+          <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="89101" aria-describedby="zip-result" required />
+          <button class="cta" type="submit">{t.check}<span aria-hidden="true">→</span></button>
+        </div>
+        <p id="zip-result" role="status"></p>
+        <noscript><p>{t.zipPending}</p></noscript>
+      </form>
+      <p class="fine-print">{t.national} <a href="#contact">{t.contact}</a></p>
+    </div>
+  </div>
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#zip-checker');
+  const input = document.querySelector<HTMLInputElement>('#zip');
+  const result = document.querySelector('#zip-result');
+
+  if (form && input && result) {
+    const zipCodes: string[] = JSON.parse(form.dataset.zips ?? '[]');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const zip = input.value.trim();
+      const invalid = !/^[0-9]{5}$/.test(zip);
+      input.setAttribute('aria-invalid', String(invalid));
+      if (invalid) {
+        result.textContent = form.dataset.error ?? '';
+        input.focus();
+        return;
+      }
+      const message = zipCodes.length === 0 ? 'pending' : zipCodes.includes(zip) ? 'covered' : 'outside';
+      result.textContent = form.dataset[message] ?? '';
+    });
+    input.addEventListener('input', () => {
+      input.removeAttribute('aria-invalid');
+      result.textContent = '';
+    });
+  }
+</script>

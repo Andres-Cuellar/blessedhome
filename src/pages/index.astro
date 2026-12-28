@@ -1,0 +1,6 @@
+---
+import Landing from '../components/Landing.astro';
+import LaunchLanding from '../components/LaunchLanding.astro';
+import { LAUNCH_SKU } from '../data/launch';
+---
+{LAUNCH_SKU ? <LaunchLanding locale="es" /> : <Landing locale="es" />}

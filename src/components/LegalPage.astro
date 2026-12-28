@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { contactPhone } from '../data/contact';
+import { legalDocs, legalPath, type LegalDocKey } from '../data/legal';
+import { copy, home, otherLocale, type Locale } from '../i18n';
+
+interface Props { locale: Locale; doc: LegalDocKey }
+const { locale, doc } = Astro.props;
+const document = legalDocs[locale][doc];
+const t = copy[locale];
+const alternate = legalPath(otherLocale(locale), doc);
+---
+<BaseLayout locale={locale} title={`${document.title} | Blessed Home`} description={document.description} alternate={alternate}>
+  <article class="site-shell legal-page">
+    <a class="text-link breadcrumb" href={home(locale)}><span aria-hidden="true">←</span> {t.start}</a>
+    <p class="eyebrow">Blessed Home</p>
+    <h1>{document.title}</h1>
+    <p class="legal-updated">{document.updated}</p>
+    <p class="legal-intro">{document.intro}</p>
+    <div class="legal-body">
+      {document.sections.map((section) => (
+        <section class="legal-section">
+          <h2>{section.heading}</h2>
+          {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+          {section.items && <ul>{section.items.map((item) => <li>{item}</li>)}</ul>}
+        </section>
+      ))}
+    </div>
+    <aside class="legal-contact" aria-label={document.contactHeading}>
+      <p class="eyebrow">Blessed Home</p>
+      <h2>{document.contactHeading}</h2>
+      <p>{document.contactText}</p>
+      <p class="legal-contact-phone">
+        <a href={contactPhone.sms}>{t.launchContactSms}</a>
+        <span aria-hidden="true">·</span>
+        <a href={`tel:${contactPhone.tel}`}>{t.launchContactCall}: {contactPhone.display}</a>
+      </p>
+      <a class="cta" href={`${home(locale)}#contact`}>{t.contact}<span aria-hidden="true">→</span></a>
+    </aside>
+  </article>
+</BaseLayout>

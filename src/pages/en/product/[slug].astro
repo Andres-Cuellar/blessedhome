@@ -1,0 +1,13 @@
+---
+import ProductPage from '../../../components/ProductPage.astro';
+import { LAUNCH_SKU } from '../../../data/launch';
+import { commerce, findCrossSells, findProduct } from '../../../lib/commerce';
+import { getCrossSellIds } from '../../../lib/commerce/cross-sells';
+
+const products = await commerce.listProducts();
+const product = findProduct(products, 'en', Astro.params.slug ?? '');
+if (!product) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+const crossSellIds = !LAUNCH_SKU && product.wooId !== null && product.live ? await getCrossSellIds(product.wooId) : [];
+const crossSells = findCrossSells(products, crossSellIds, product.wooId ?? undefined).slice(0, 4);
+---
+<ProductPage locale="en" product={product} crossSells={crossSells} />

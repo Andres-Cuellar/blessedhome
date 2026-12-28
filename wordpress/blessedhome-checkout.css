@@ -1,0 +1,163 @@
+/* ============================================================
+   Blessed Home — estilo de la tienda (checkout y carrito)
+   Pegar en WordPress: Apariencia → Editor → Estilos → CSS adicional
+   (o Apariencia → Personalizar → CSS adicional).
+   Probado con el tema de bloques y WooCommerce del shop actual.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800&display=swap');
+
+:root {
+  --bh-ivory: #FBF7EF;
+  --bh-linen: #E9DFCE;
+  --bh-midnight: #1F2A37;
+  --bh-terracotta: #A6492D;
+  --bh-terracotta-dark: #873A24;
+  --bh-gold: #E0A84A;
+  --bh-muted: #665A50;
+  --bh-line: #DACDBB;
+  --bh-serif: "Cormorant Garamond", Georgia, serif;
+  --bh-sans: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---------- Página de checkout y carrito ---------- */
+body.woocommerce-checkout,
+body.woocommerce-cart {
+  background: var(--bh-ivory) !important;
+  color: var(--bh-midnight) !important;
+  font-family: var(--bh-sans) !important;
+}
+
+/* Cabecera: nombre del sitio con la tipografía de la marca */
+body.woocommerce-checkout header.wp-block-template-part,
+body.woocommerce-cart header.wp-block-template-part {
+  background: var(--bh-ivory) !important;
+  border-bottom: 1px solid var(--bh-line);
+  padding-block: 10px;
+}
+body.woocommerce-checkout header.wp-block-template-part .wp-block-site-title,
+body.woocommerce-checkout header.wp-block-template-part .wp-block-site-title a,
+body.woocommerce-cart header.wp-block-template-part .wp-block-site-title,
+body.woocommerce-cart header.wp-block-template-part .wp-block-site-title a {
+  font-family: var(--bh-serif) !important;
+  font-weight: 600 !important;
+  font-size: clamp(28px, 3vw, 36px) !important;
+  letter-spacing: -.03em;
+  color: var(--bh-midnight) !important;
+  text-decoration: none;
+}
+/* En checkout no queremos el menú de WordPress estorbando */
+body.woocommerce-checkout header.wp-block-template-part .wp-block-navigation,
+body.woocommerce-cart header.wp-block-template-part .wp-block-navigation { display: none; }
+
+/* ---------- Textos y títulos de los bloques ---------- */
+body.woocommerce-checkout .wc-block-checkout,
+body.woocommerce-cart .wc-block-cart {
+  font-family: var(--bh-sans) !important;
+  color: var(--bh-midnight);
+}
+body.woocommerce-checkout .wc-block-components-title {
+  font-family: var(--bh-serif) !important;
+  font-weight: 600 !important;
+  font-size: clamp(1.55rem, 2.2vw, 1.9rem) !important;
+  line-height: 1.1;
+  letter-spacing: -.015em;
+  color: var(--bh-midnight) !important;
+}
+body.woocommerce-checkout .wc-block-components-checkout-step__description,
+body.woocommerce-checkout .wc-block-components-checkout-step__container p,
+body.woocommerce-checkout .wc-block-components-radio-control__label,
+body.woocommerce-checkout .wc-block-components-radio-control__description,
+body.woocommerce-checkout .wc-block-components-order-summary-item__description,
+body.woocommerce-checkout .wc-block-components-totals-item {
+  font-family: var(--bh-sans) !important;
+  color: var(--bh-midnight);
+}
+body.woocommerce-checkout .wc-block-components-checkout-step__description,
+body.woocommerce-checkout .wc-block-components-checkout-step__container p,
+body.woocommerce-checkout .wc-block-components-radio-control__description { color: var(--bh-muted); }
+body.woocommerce-checkout .wc-block-components-totals-item__value { font-variant-numeric: tabular-nums; font-weight: 700; }
+body.woocommerce-checkout .wc-block-components-express-payment__title {
+  font-family: var(--bh-sans) !important;
+  font-size: .72rem !important;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--bh-muted) !important;
+}
+
+/* ---------- Campos, desplegables y etiquetas ---------- */
+body.woocommerce-checkout .wc-block-components-text-input input,
+body.woocommerce-checkout .wc-block-components-combobox .wc-block-components-combobox-control input,
+body.woocommerce-checkout .wc-block-components-textarea,
+body.woocommerce-checkout select.wc-blocks-components-select__select,
+body.woocommerce-cart .wc-block-components-quantity-selector input {
+  font-family: var(--bh-sans) !important;
+  font-size: .95rem !important;
+  color: var(--bh-midnight) !important;
+  background: #fff !important;
+  border: 1px solid var(--bh-line) !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+  min-height: 48px;
+}
+body.woocommerce-checkout .wc-block-components-text-input input:focus,
+body.woocommerce-checkout select.wc-blocks-components-select__select:focus,
+body.woocommerce-checkout .wc-block-components-textarea:focus {
+  outline: 2px solid var(--bh-terracotta) !important;
+  outline-offset: 1px;
+  border-color: var(--bh-terracotta) !important;
+}
+body.woocommerce-checkout .wc-block-components-text-input label,
+body.woocommerce-checkout .wc-block-components-text-input.is-active label {
+  font-family: var(--bh-sans) !important;
+  color: var(--bh-muted) !important;
+}
+body.woocommerce-checkout input[type="radio"],
+body.woocommerce-checkout input[type="checkbox"] { accent-color: var(--bh-terracotta); }
+
+/* ---------- Botón principal (Place Order / Proceed to Checkout) ---------- */
+body.woocommerce-checkout .wc-block-components-checkout-place-order-button,
+body.woocommerce-cart .wc-block-cart__submit-button {
+  background-color: var(--bh-terracotta) !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  font-family: var(--bh-sans) !important;
+  font-weight: 800 !important;
+  font-size: 1rem !important;
+  letter-spacing: .01em;
+  min-height: 55px;
+  box-shadow: none !important;
+  text-transform: none !important;
+}
+body.woocommerce-checkout .wc-block-components-checkout-place-order-button:hover,
+body.woocommerce-cart .wc-block-cart__submit-button:hover {
+  background-color: var(--bh-terracotta-dark) !important;
+}
+
+/* Enlaces (iniciar sesión, cupones, volver al carrito, términos) */
+body.woocommerce-checkout .wc-block-components-checkout-step a:not(.wc-block-components-button),
+body.woocommerce-checkout .wc-block-components-order-summary a:not(.wc-block-components-button),
+body.woocommerce-checkout .wc-block-components-checkout-return-to-cart-button {
+  color: var(--bh-terracotta) !important;
+  font-family: var(--bh-sans) !important;
+}
+
+/* Aviso de "producto agregado al carrito" */
+body.woocommerce-checkout .wc-block-components-notice-banner.is-success,
+body.woocommerce-cart .wc-block-components-notice-banner.is-success {
+  background: #fff !important;
+  color: var(--bh-midnight) !important;
+  border: 1px solid var(--bh-line) !important;
+  border-radius: 10px;
+}
+
+/* ---------- Opcional: toda la tienda con la misma base ---------- */
+/* Descomenta estas líneas si quieres que el resto de las páginas de
+   WordPress (tienda, producto, mi cuenta) partan de la misma base. */
+/*
+body { background: var(--bh-ivory); color: var(--bh-midnight); font-family: var(--bh-sans); }
+h1, h2, h3, h4 { font-family: var(--bh-serif); letter-spacing: -.02em; }
+.wp-block-button__link { background-color: var(--bh-terracotta) !important; border-radius: 6px !important; font-weight: 800; }
+*/

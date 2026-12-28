@@ -1,0 +1,108 @@
+---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+import { purchasableId, shopOrigin } from '../lib/commerce';
+import type { Product } from '../data/products';
+import { copy, home, type Locale } from '../i18n';
+interface Props { locale: Locale; alternate: string; landing: boolean; products: readonly Product[]; cartTriggerId?: number }
+const { locale, alternate, landing, products, cartTriggerId } = Astro.props;
+const t = copy[locale];
+const base = home(locale);
+const links = [[t.collection, 'collection'], [t.delivery, 'delivery'], [t.about, 'about']];
+// Products that can be added to the on-site bag (live, in stock, simple). Cross-sells resolve against this map too.
+const catalog = Object.fromEntries(products.flatMap((product) => {
+  const id = purchasableId(product);
+  if (id === undefined || !product.live) return [];
+  return [[id, {
+    name: product.name,
+    price: product.live.price,
+    slug: product.slug,
+    image: product.image ? `/images/${product.image}-thumb.webp` : (product.imageUrl ?? '/images/blessed-home-mark.svg'),
+  }]];
+}));
+---
+<a class="skip" href="#main">{t.skip}</a>
+<header class="site-header">
+  <div class="site-shell header-inner">
+    <button class="icon-button mobile-menu" type="button" aria-label={t.menu} aria-controls="navigation-drawer" data-dialog-open="navigation-drawer"><Icon name="menu" /></button>
+    <Brand href={base} />
+    <nav class="desktop-nav" aria-label={t.start}>
+      {links.map(([label, id]) => <a href={`${base}#${id}`}>{label}</a>)}
+    </nav>
+    <nav class="language" aria-label={t.language}>
+      {(['es', 'en'] as const).map((language) => language === locale
+        ? <span aria-current="true" lang={language}>{language.toUpperCase()}</span>
+        : <a href={alternate} hreflang={language} lang={language} data-carry-product={landing || undefined} data-language={language}>{language.toUpperCase()}</a>)}
+    </nav>
+    <button class="icon-button bag" type="button" aria-label={`${t.bagLabel} (0)`} aria-controls="bag-drawer" data-dialog-open="bag-drawer">
+      <Icon name="bag" /><span aria-hidden="true" data-bag-count>0</span>
+    </button>
+  </div>
+</header>
+
+<dialog id="navigation-drawer" class="drawer drawer-start" aria-labelledby="navigation-title">
+  <div class="drawer-inner">
+    <div class="drawer-heading">
+      <h2 id="navigation-title">Blessed Home</h2>
+      <form method="dialog"><button class="icon-button" aria-label={t.close}><Icon name="close" /></button></form>
+    </div>
+    <nav>
+      <a href={base}>{t.start}</a>
+      {links.map(([label, id]) => <a href={`${base}#${id}`}>{label}</a>)}
+      <a href={`${base}#faq`}>{t.faq}</a>
+      <a href={`${base}#contact`}>{t.contact}</a>
+    </nav>
+  </div>
+</dialog>
+
+<dialog id="bag-drawer" data-bag data-locale={locale} data-label={t.bagLabel} data-catalog={JSON.stringify(catalog)} data-origin={shopOrigin} data-trigger={cartTriggerId !== undefined ? String(cartTriggerId) : ''} data-empty={t.bagEmpty} data-subtotal={t.bagSubtotal} data-remove={t.bagRemove} data-quantity={t.bagQuantity} data-checkout-label={t.bagCheckout} data-cross-title={t.bagCrossTitle} data-cross-add={t.crossAdd} data-unavailable={t.bagUnavailable} class="drawer drawer-end" aria-labelledby="bag-title">
+  <div class="drawer-inner">
+    <div class="drawer-heading">
+      <h2 id="bag-title">{t.bagTitle}</h2>
+      <form method="dialog"><button class="icon-button" aria-label={t.close}><Icon name="close" /></button></form>
+    </div>
+    <div class="bag-content" data-bag-content hidden></div>
+    <p class="bag-status" data-bag-status role="status"></p>
+    <div class="bag-empty" data-bag-empty>
+      <Icon name="bag" size={36} /><p>{t.bagEmpty}</p>
+      <a class="cta" href={`${base}#collection`}>{t.collection}<span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { mountBag } from '../lib/commerce/bag';
+  mountBag();
+
+  for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-dialog-open]')) {
+    const dialog = document.getElementById(trigger.dataset.dialogOpen ?? '');
+    if (!(dialog instanceof HTMLDialogElement)) continue;
+    trigger.addEventListener('click', () => { if (!dialog.open) dialog.showModal(); });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog || (event.target instanceof Element && event.target.closest('a'))) {
+        dialog.close();
+      }
+    });
+    dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }));
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const controls = Array.from(dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    });
+  }
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-language]')) {
+    link.addEventListener('click', () => {
+      try { localStorage.setItem('blessed-home-language', link.dataset.language ?? 'es'); }
+      catch { /* Navigation still works when storage is blocked. */ }
+    });
+  }
+</script>

@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/nunito-sans';
+import '../styles/global.css';
+import Brand from '../components/Brand.astro';
+import Header from '../components/Header.astro';
+import { LEGAL_KEYS, legalPath } from '../data/legal';
+import { commerce, getCartTriggerId } from '../lib/commerce';
+import { copy, home, otherLocale, type Locale } from '../i18n';
+
+interface Props { locale: Locale; title: string; description: string; alternate: string; landing?: boolean }
+const { locale, title, description, alternate, landing = false } = Astro.props;
+const t = copy[locale];
+const [products, cartTriggerId] = await Promise.all([commerce.listProducts(), getCartTriggerId()]);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const opposite = new URL(alternate, Astro.site);
+const base = home(locale);
+---
+<!doctype html>
+<html lang={`${locale}-US`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#FBF7EF" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={`${locale}-US`} href={canonical} />
+    <link rel="alternate" hreflang={`${otherLocale(locale)}-US`} href={opposite} />
+    <link rel="alternate" hreflang="x-default" href={locale === 'es' ? canonical : opposite} />
+    <link rel="icon" href="/images/blessed-home-mark.svg?v=2" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <Header locale={locale} alternate={alternate} landing={landing} products={products} cartTriggerId={cartTriggerId} />
+    <main id="main"><slot /></main>
+    <footer class="footer">
+      <div class="site-shell footer-main">
+        <div>
+          <Brand href={base} light />
+          <p>{t.headline}</p>
+        </div>
+        <nav aria-label={t.collection}>
+          <a href={`${base}#collection`}>{t.collection}</a>
+          <a href={`${base}#delivery`}>{t.delivery}</a>
+          <a href={`${base}#contact`}>{t.contact}</a>
+        </nav>
+        <nav aria-label={t.legalTitle}>
+          {t.legalLinks.map((label, index) => <a href={legalPath(locale, LEGAL_KEYS[index])}>{label}</a>)}
+        </nav>
+      </div>
+      <div class="site-shell footer-bottom"><span>© Blessed Home</span><span>{t.local}</span></div>
+    </footer>
+    <script>
+      for (const img of document.querySelectorAll<HTMLImageElement>('.product-image img, .carousel-slide img')) {
+        const showFallback = () => { img.style.opacity = '0'; };
+        if (img.complete && !img.naturalWidth) showFallback();
+        img.addEventListener('error', showFallback, { once: true });
+      }
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        }, { threshold: 0.15 });
+        document.querySelectorAll('[data-reveal]').forEach((section) => {
+          if (section.getBoundingClientRect().top > innerHeight) observer.observe(section);
+        });
+      }
+    </script>
+  </body>
+</html>

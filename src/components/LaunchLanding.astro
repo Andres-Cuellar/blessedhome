@@ -1,0 +1,392 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductImage from './ProductImage.astro';
+import Icon from './Icon.astro';
+import { contactPhone } from '../data/contact';
+import { LAUNCH_SKU } from '../data/launch';
+import { LEGAL_KEYS, legalPath } from '../data/legal';
+import { copy, formatPrice, home, otherLocale, productPath, type Locale } from '../i18n';
+import { commerce, purchasableId } from '../lib/commerce';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+const products = await commerce.listProducts();
+const product = products.find((item) => item.sku === LAUNCH_SKU) ?? products[0];
+if (!product) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+
+const name = product.name[locale];
+const detailHref = productPath(locale, product.slug[locale]);
+const buyId = purchasableId(product);
+const soldOut = product.live?.inStock === false;
+const live = product.live;
+const price = live?.price ?? product.pilotPrice;
+const image = `/images/${product.image}`;
+const shot = {
+  src: `${image}-768.webp`,
+  srcSet: [480, 768, 1200].map((width) => `${image}-${width}.webp ${width}w`).join(', '),
+};
+const hero = {
+  src: `${image}-hero-840.webp`,
+  srcSet: [560, 840, 1122].map((width) => `${image}-hero-${width}.webp ${width}w`).join(', '),
+};
+const heroOff = {
+  src: `${image}-off-840.webp`,
+  srcSet: [560, 840, 1122].map((width) => `${image}-off-${width}.webp ${width}w`).join(', '),
+};
+const offShot = {
+  src: `${image}-off-768.webp`,
+  srcSet: [480, 768, 1200].map((width) => `${image}-off-${width}.webp ${width}w`).join(', '),
+};
+const showSale = live !== undefined && live.onSale && live.regularPrice > live.price;
+const ticker = t.launchTicker;
+const valueItems = t.launchValueItems;
+const steps = t.launchSteps;
+const stepsText = t.launchStepsText;
+const questions = t.launchQuestions;
+---
+<BaseLayout locale={locale} title={`${name} | Blessed Home`} description={product.description[locale]} alternate={home(otherLocale(locale))}>
+  <section class="launch-hero" aria-labelledby="launch-title">
+    <div class="launch-ticker" aria-hidden="true">
+      <div class="launch-ticker-track">
+        {[0, 1].map(() => (
+          <div class="launch-ticker-group">
+            {ticker.map((item) => <span>{item}</span>)}
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="site-shell launch-hero-inner">
+      <div class="launch-intro">
+        <p class="eyebrow launch-eyebrow">{name}</p>
+        <h1 id="launch-title">{product.phrase[locale]}</h1>
+        <p class="launch-lead">{product.description[locale]}</p>
+      </div>
+
+      <figure class="launch-visual" data-launch-light data-on="true" data-state-on={t.launchOn} data-state-off={t.launchOff}>
+        <div class="launch-visual-frame">
+          <img class="launch-hero-photo launch-hero-on" src={hero.src} srcset={hero.srcSet} sizes="(min-width: 900px) 56vw, 100vw" width="1122" height="1402"
+            alt={product.alt[locale]} loading="eager" fetchpriority="high" decoding="async" />
+          <img class="launch-hero-photo launch-hero-off" src={heroOff.src} srcset={heroOff.srcSet} sizes="(min-width: 900px) 56vw, 100vw" width="1122" height="1402"
+            alt={t.launchOffAlt} loading="eager" decoding="async" />
+          <span class="launch-aura" aria-hidden="true"></span>
+          <span class="launch-flash" aria-hidden="true"></span>
+          <span class="launch-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="launch-state" aria-live="polite">
+            <span class="launch-dot" aria-hidden="true"></span><span data-light-state>{t.launchOn}</span>
+          </span>
+          <button class="launch-switch" type="button" data-light-toggle aria-pressed="true" data-action-on={t.launchSwitchOff} data-action-off={t.launchSwitchOn}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0" /></svg>
+            <span data-light-action>{t.launchSwitchOff}</span>
+          </button>
+        </div>
+      </figure>
+
+      <div class="launch-offer">
+        <p class="launch-price">
+          <strong>{formatPrice(price, locale)}</strong>
+          {soldOut ? <small>{t.soldOut}</small> : !live ? <small>{t.pilot}</small> : showSale ? <small><s>{formatPrice(live.regularPrice, locale)}</s></small> : null}
+        </p>
+        {buyId !== undefined ? (
+          <button class="cta launch-cta" type="button" data-add-to-bag={buyId}>{t.launchCta}<span aria-hidden="true">→</span></button>
+        ) : soldOut ? (
+          <button class="cta launch-cta" type="button" disabled>{t.soldOut}</button>
+        ) : (
+          <a class="cta launch-cta" href={detailHref}>{t.reserve}<span aria-hidden="true">→</span></a>
+        )}
+        <p class="launch-pay">{t.launchPayNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="collection" class="section site-shell launch-gallery" data-reveal aria-labelledby="gallery-title">
+    <p class="eyebrow">Faith Collection</p>
+    <h2 id="gallery-title">{t.launchGalleryTitle}</h2>
+    <p class="launch-section-lead">{t.launchGalleryLead}</p>
+    <div class="launch-compare-wrap">
+      <div class="launch-compare" data-compare>
+        <div class="launch-compare-frame">
+          <img class="launch-compare-img" src={offShot.src} srcset={offShot.srcSet} sizes="(min-width: 960px) 860px, (min-width: 768px) 80vw, 100vw" width="1200" height="1200"
+            alt={t.launchOffAlt} loading="lazy" decoding="async" />
+          <img class="launch-compare-img launch-compare-on" src={shot.src} srcset={shot.srcSet} sizes="(min-width: 960px) 860px, (min-width: 768px) 80vw, 100vw" width="1200" height="1200"
+            alt={t.launchOnAlt} loading="lazy" decoding="async" />
+          <span class="launch-compare-tag launch-compare-tag-off">{t.launchOff}</span>
+          <span class="launch-compare-tag launch-compare-tag-on"><span class="launch-dot" aria-hidden="true"></span>{t.launchOn}</span>
+          <span class="launch-compare-handle" aria-hidden="true">
+            <span class="launch-compare-grip">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-5 6 5 6M15 6l5 6-5 6" /></svg>
+            </span>
+          </span>
+          <input class="launch-compare-range" data-compare-range type="range" min="0" max="100" step="1" value="50" aria-label={t.launchCompareLabel} />
+        </div>
+      </div>
+      <p class="launch-compare-hint" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-5 6 5 6M15 6l5 6-5 6" /></svg>
+        {t.launchCompareHint}
+      </p>
+    </div>
+  </section>
+
+  <section id="about" class="story" data-reveal aria-labelledby="story-title">
+    <div class="site-shell story-grid">
+      <ProductImage product={product} locale={locale} sizes="(min-width: 768px) 50vw, 90vw" />
+      <div class="story-copy">
+        <p class="eyebrow">Faith Collection</p>
+        <h2 id="story-title">{t.launchStoryTitle}</h2>
+        <p>{t.launchStoryText}</p>
+        <a class="text-link" href={detailHref}>{t.details} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="buy" class="launch-buy" data-reveal aria-labelledby="buy-title">
+    <div class="site-shell launch-buy-inner">
+      <img class="launch-buy-art" src={`${image}-cutout.webp`} width="720" height="720" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <div class="launch-buy-copy">
+        <p class="eyebrow launch-eyebrow">{name}</p>
+        <h2 id="buy-title">{t.launchValueTitle}</h2>
+        <ul class="launch-value-list">
+          {valueItems.map((item, index) => (
+            <li style={`--i:${index}`}>
+              <span class="launch-check" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7" /></svg>
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="launch-buy-offer">
+        <p class="launch-price">
+          <strong>{formatPrice(price, locale)}</strong>
+          {soldOut ? <small>{t.soldOut}</small> : !live ? <small>{t.pilot}</small> : showSale ? <small><s>{formatPrice(live.regularPrice, locale)}</s></small> : null}
+        </p>
+        <p class="launch-value-note">{t.launchValueNote}</p>
+        {buyId !== undefined ? (
+          <button class="cta launch-cta" type="button" data-add-to-bag={buyId}>{t.launchCta}<span aria-hidden="true">→</span></button>
+        ) : soldOut ? (
+          <button class="cta launch-cta" type="button" disabled>{t.soldOut}</button>
+        ) : (
+          <a class="cta launch-cta" href={detailHref}>{t.reserve}<span aria-hidden="true">→</span></a>
+        )}
+        <p class="launch-pay">{t.launchPayNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="delivery" class="section launch-steps" data-reveal aria-labelledby="how-title">
+    <div class="site-shell">
+      <p class="eyebrow launch-steps-eyebrow">{t.launchStepsEyebrow}</p>
+      <h2 id="how-title">{t.how}</h2>
+      <ol class="launch-steps-grid">
+        {steps.map((step, index) => (
+          <li class="launch-step" style={`--i:${index}`}>
+            <span class="launch-step-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <span class="launch-step-icon" aria-hidden="true"><Icon name={['bag', 'box', 'home'][index]} size={26} /></span>
+            <h3>{step}</h3>
+            <p>{stepsText[index]}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="launch-steps-cta">
+        {buyId !== undefined ? (
+          <button class="cta launch-cta" type="button" data-add-to-bag={buyId}>{t.launchCta}<span aria-hidden="true">→</span></button>
+        ) : soldOut ? (
+          <button class="cta launch-cta" type="button" disabled>{t.soldOut}</button>
+        ) : (
+          <a class="cta launch-cta" href={detailHref}>{t.reserve}<span aria-hidden="true">→</span></a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section site-shell faq" data-reveal aria-labelledby="faq-title">
+    <h2 id="faq-title">{t.faq}</h2>
+    <div>
+      {questions.map(([question, answer]) => (
+        <details><summary>{question}</summary><p>{answer}</p></details>
+      ))}
+    </div>
+  </section>
+
+  <section id="contact" class="section site-shell launch-contact" data-reveal aria-labelledby="contact-title">
+    <div class="launch-contact-grid">
+      <div class="launch-contact-copy">
+        <p class="eyebrow">{t.launchContactEyebrow}</p>
+        <h2 id="contact-title">{t.launchContactTitle}</h2>
+        <p>{t.launchContactText}</p>
+        <div class="launch-contact-channels">
+          <a class="launch-channel" href={contactPhone.sms}>
+            <span class="launch-channel-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z" /></svg>
+            </span>
+            <span class="launch-channel-text"><strong>{t.launchContactSms}</strong><small>{contactPhone.display}</small></span>
+          </a>
+          <a class="launch-channel" href={`tel:${contactPhone.tel}`}>
+            <span class="launch-channel-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.8 9.2 8l-2 1.9a13.6 13.6 0 0 0 6.9 6.9l1.9-2 4.2 2.6c-.3 1.7-1.8 3-3.6 2.8C9.6 19.5 4.5 14.4 3.8 7.4 3.6 5.6 4.9 4.1 6.6 3.8Z" /></svg>
+            </span>
+            <span class="launch-channel-text"><strong>{t.launchContactCall}</strong><small>{contactPhone.display}</small></span>
+          </a>
+        </div>
+      </div>
+      <form class="launch-contact-form" data-contact-form action="/api/contact/" method="post"
+        data-msg-sending={t.launchContactSending} data-msg-sent={t.launchContactSent} data-msg-error={t.launchContactError}>
+        <label>
+          <span>{t.launchContactName}</span>
+          <input name="name" type="text" required maxlength="100" autocomplete="name" />
+        </label>
+        <label>
+          <span>{t.launchContactEmail}</span>
+          <input name="email" type="email" required maxlength="160" autocomplete="email" inputmode="email" />
+        </label>
+        <label>
+          <span>{t.launchContactMessage}</span>
+          <textarea name="message" required maxlength="3000" rows="5"></textarea>
+        </label>
+        <div class="launch-hp" aria-hidden="true">
+          <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <input type="hidden" name="locale" value={locale} />
+        <button class="cta launch-contact-submit" type="submit">{t.launchContactSend}<span aria-hidden="true">→</span></button>
+        <p class="launch-contact-status" data-contact-status role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="launch-policies">
+      <h3>{t.legalTitle}</h3>
+      <ul class="legal-links">
+        {LEGAL_KEYS.map((key, index) => (
+          <li><a href={legalPath(locale, key)}>{t.legalLinks[index]}<span aria-hidden="true">→</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="launch-sticky" data-launch-sticky aria-hidden="true" inert>
+    <div class="launch-sticky-inner">
+      <img class="launch-sticky-art" src={`${image}-cutout.webp`} width="720" height="720" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <div class="launch-sticky-copy">
+        <strong>{name}</strong>
+        <span>{formatPrice(price, locale)}</span>
+      </div>
+      {buyId !== undefined ? (
+        <button class="cta launch-sticky-cta" type="button" data-add-to-bag={buyId}>{t.launchCta}<span aria-hidden="true">→</span></button>
+      ) : soldOut ? (
+        <button class="cta launch-sticky-cta" type="button" disabled>{t.soldOut}</button>
+      ) : (
+        <a class="cta launch-sticky-cta" href={detailHref}>{t.reserve}<span aria-hidden="true">→</span></a>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  document.documentElement.classList.add('launch-js');
+
+  // Hero light switch: toggles between the lit room photo and the raw product cutout.
+  const light = document.querySelector<HTMLElement>('[data-launch-light]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-light-toggle]');
+  if (light && toggle) {
+    const state = light.querySelector<HTMLElement>('[data-light-state]');
+    const action = toggle.querySelector<HTMLElement>('[data-light-action]');
+    const frame = light.querySelector<HTMLElement>('.launch-visual-frame');
+    let switchTimer: number | undefined;
+    const setLight = (on: boolean, animate = false) => {
+      light.dataset.on = String(on);
+      toggle.setAttribute('aria-pressed', String(on));
+      if (state) state.textContent = on ? light.dataset.stateOn ?? '' : light.dataset.stateOff ?? '';
+      if (action) action.textContent = on ? toggle.dataset.actionOn ?? '' : toggle.dataset.actionOff ?? '';
+      if (!animate) return;
+      // Restart the switch flash / bloom animation on every toggle.
+      light.classList.remove('is-turning-on', 'is-turning-off');
+      void light.offsetWidth;
+      light.classList.add(on ? 'is-turning-on' : 'is-turning-off');
+      window.clearTimeout(switchTimer);
+      switchTimer = window.setTimeout(() => light.classList.remove('is-turning-on', 'is-turning-off'), 1100);
+    };
+    setLight(light.dataset.on !== 'false');
+    toggle.addEventListener('click', () => setLight(light.dataset.on !== 'true', true));
+    // Tapping the picture itself also flips the switch (the button stays the accessible control).
+    frame?.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('[data-light-toggle]')) return;
+      setLight(light.dataset.on !== 'true', true);
+    });
+  }
+
+  // Scroll reveal for the sections below the hero (skipped for reduced motion and without JS).
+  const revealItems = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  if (revealItems.length > 0 && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const item of revealItems) item.classList.add('reveal-init');
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('revealed');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    for (const item of revealItems) observer.observe(item);
+  }
+
+  // Before/after comparison: "Apagada" is the base image, "Encendida" is clipped to the right of the handle.
+  const compare = document.querySelector<HTMLElement>('[data-compare]');
+  const compareRange = compare?.querySelector<HTMLInputElement>('[data-compare-range]');
+  if (compare && compareRange) {
+    const syncCompare = () => compare.style.setProperty('--pos', `${compareRange.value}%`);
+    compareRange.addEventListener('input', syncCompare);
+    syncCompare();
+  }
+
+  // Contact form: posts to our own /api/contact endpoint, which forwards the message to WordPress.
+  const contactForm = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (contactForm) {
+    const contactStatus = contactForm.querySelector<HTMLElement>('[data-contact-status]');
+    const contactSubmit = contactForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    contactForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!contactForm.checkValidity()) { contactForm.reportValidity(); return; }
+      if (contactSubmit) contactSubmit.disabled = true;
+      if (contactStatus) {
+        contactStatus.dataset.state = 'pending';
+        contactStatus.textContent = contactForm.dataset.msgSending ?? '';
+      }
+      try {
+        const response = await fetch(contactForm.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(contactForm).entries())),
+        });
+        if (!response.ok) throw new Error(`contact_${response.status}`);
+        contactForm.reset();
+        if (contactStatus) {
+          contactStatus.dataset.state = 'success';
+          contactStatus.textContent = contactForm.dataset.msgSent ?? '';
+        }
+      } catch {
+        if (contactStatus) {
+          contactStatus.dataset.state = 'error';
+          contactStatus.textContent = contactForm.dataset.msgError ?? '';
+        }
+      } finally {
+        if (contactSubmit) contactSubmit.disabled = false;
+      }
+    });
+  }
+
+  // Sticky bottom CTA: shows once the hero is out of view and hides again over the footer.
+  const bar = document.querySelector<HTMLElement>('[data-launch-sticky]');
+  const hero = document.querySelector<HTMLElement>('.launch-hero');
+  if (bar && hero && 'IntersectionObserver' in window) {
+    const footer = document.querySelector<HTMLElement>('.footer');
+    let heroVisible = true;
+    let footerVisible = false;
+    const update = () => {
+      const visible = !heroVisible && !footerVisible;
+      bar.classList.toggle('is-visible', visible);
+      bar.toggleAttribute('inert', !visible);
+      if (visible) bar.removeAttribute('aria-hidden');
+      else bar.setAttribute('aria-hidden', 'true');
+    };
+    new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; update(); }, { threshold: 0.05 }).observe(hero);
+    if (footer) new IntersectionObserver(([entry]) => { footerVisible = entry.isIntersecting; update(); }, { threshold: 0.05 }).observe(footer);
+    update();
+  }
+</script>

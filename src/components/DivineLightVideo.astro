@@ -1,0 +1,18 @@
+---
+import { divineLightCaptions, divineLightPoster, divineLightVideo } from '../data/divine-light-video';
+import { copy, type Locale } from '../i18n';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const captions = divineLightCaptions(locale);
+---
+{divineLightVideo && (
+  <figure class="divine-light-demo">
+    <video controls playsinline preload="none" poster={divineLightPoster} aria-label={t.demoTitle}>
+      <source src={divineLightVideo} type="video/mp4" />
+      {captions && <track kind="captions" src={captions} srclang={locale} label={locale === 'es' ? 'Español' : 'English'} default />}
+      <a href={divineLightVideo}>{t.demoTitle}</a>
+    </video>
+    <figcaption>{t.demoCaption}</figcaption>
+  </figure>
+)}

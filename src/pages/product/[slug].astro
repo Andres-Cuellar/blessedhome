@@ -1,0 +1,12 @@
+---
+import { commerce } from '../../lib/commerce';
+import { productPath } from '../../i18n';
+
+// WooCommerce product permalinks (/product/<slug>/) arrive from order emails and the shop cart.
+// Send them to the localized Astro product page instead of showing a 404.
+const products = await commerce.listProducts();
+const slug = Astro.params.slug ?? '';
+const product = products.find((item) => item.slug.es === slug || item.slug.en === slug || item.wooSlug === slug);
+if (!product) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+return Astro.redirect(productPath('es', product.slug.es), 302);
+---
