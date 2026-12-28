@@ -90,11 +90,17 @@ El proyecto usa `@astrojs/cloudflare` (Workers). No hay rutas especiales ni prox
 
    ```sh
    npm ci
-   npx cf login        # una sola vez, si no estás autenticado
-   npm run deploy      # astro build && cf deploy
+   npx cf auth login   # una sola vez, si no estás autenticado (o exporta CLOUDFLARE_API_TOKEN)
+   npm run deploy      # astro build && cf deploy --prebuilt
    ```
 
    El Worker se llama `blessed-home` (sale del campo `name` de `package.json`).
+
+   **Si usas Cloudflare Workers Builds (conectado a Git)**: en el proyecto del Worker, ve a Settings → Builds & deployments y configura:
+   - **Build command**: `npm run build`
+   - **Deploy command**: `npx cf deploy --prebuilt`
+
+   No uses `npx wrangler deploy`: `@astrojs/cloudflare` v15 construye con la nueva CLI de Cloudflare (`cf`) en `.cloudflare/output/v1/` y Wrangler rechaza desplegar ese formato. `--prebuilt` reutiliza el build que ya corrió en el paso anterior (sin compilar dos veces). Para probar el comando sin desplegar: `npx cf deploy --prebuilt --dry-run`.
 
 2. En Cloudflare → Workers & Pages → el Worker `blessed-home` → Settings → Domains & Routes, agrega el dominio personalizado `blessedhome.us` (y opcionalmente `www.blessedhome.us`).
 3. `shop.blessedhome.us` queda exactamente como está: no se toca DNS, SSL ni WordPress.

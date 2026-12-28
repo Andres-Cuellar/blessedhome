@@ -6,7 +6,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "deploy": "astro build && cf deploy",
+    "deploy": "astro build && cf deploy --prebuilt",
     "test": "node --test tests/storefront.test.mjs"
   },
   "type": "module",

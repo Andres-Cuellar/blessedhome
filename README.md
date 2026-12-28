@@ -24,7 +24,7 @@ npm run check
 npm run build
 npm run preview    # workerd preview of the production build
 npm test
-npm run deploy     # build and deploy the Worker to Cloudflare (needs `npx cf login`)
+npm run deploy     # build and deploy the Worker to Cloudflare (needs `npx cf auth login`)
 ```
 
 The browser tests read the live catalogue from WooCommerce, so they need outbound internet access. If port 4321 is busy, `npm run preview` picks another port: pass it as `PREVIEW_URL=http://localhost:4322`. From another terminal, install Chromium once with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to capture mobile and desktop review images, or `CHROME_EXECUTABLE` to test with an installed Chromium-based browser.
@@ -64,7 +64,7 @@ The browser tests read the live catalogue from WooCommerce, so they need outboun
 - **Footer brand:** `Brand.astro` supports a `light` variant (ivory wordmark) used on the dark footer so the logo is legible.
 - **Legal pages:** `/terminos/`, `/privacidad/`, `/envios-y-devoluciones/` and `/en/terms/`, `/en/privacy/`, `/en/shipping-returns/`. Footer links and the landing's "Información y políticas" block point to them. The text is a launch-ready draft (14-day damage notice, free cancellation before production, local Las Vegas delivery and US shipping); review with counsel and edit `src/data/legal.ts`.
 
-Setup, deployment and troubleshooting are documented in [`docs/checkout-woocommerce.md`](docs/checkout-woocommerce.md) (Spanish). For the Cruz de Luz launch: `npm run deploy`, attach the `blessedhome.us` custom domain to the Worker and hide the other three products in WooCommerce (Bulk edit → Catalog visibility: Hidden). The grouped "Carrito" product and cross-sells are only needed later, when `LAUNCH_SKU` is set back to `null`. To style the WordPress checkout like blessedhome.us, follow [`docs/estilo-wordpress.md`](docs/estilo-wordpress.md) and paste `wordpress/blessedhome-checkout.css`.
+Setup, deployment and troubleshooting are documented in [`docs/checkout-woocommerce.md`](docs/checkout-woocommerce.md) (Spanish). The project builds with the Cloudflare CLI (`cf`), not Wrangler: locally run `npm run deploy` (`astro build && cf deploy --prebuilt`); on Cloudflare Workers Builds set the build command to `npm run build` and the deploy command to `npx cf deploy --prebuilt`. For the Cruz de Luz launch: deploy, attach the `blessedhome.us` custom domain to the Worker and hide the other three products in WooCommerce (Bulk edit → Catalog visibility: Hidden). The grouped "Carrito" product and cross-sells are only needed later, when `LAUNCH_SKU` is set back to `null`. To style the WordPress checkout like blessedhome.us, follow [`docs/estilo-wordpress.md`](docs/estilo-wordpress.md) and paste `wordpress/blessedhome-checkout.css`.
 
 ## Environment variables
 
