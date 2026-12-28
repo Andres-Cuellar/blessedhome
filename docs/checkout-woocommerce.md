@@ -102,6 +102,8 @@ El proyecto usa `@astrojs/cloudflare` (Workers). No hay rutas especiales ni prox
 
    No uses `npx wrangler deploy`: `@astrojs/cloudflare` v15 construye con la nueva CLI de Cloudflare (`cf`) en `.cloudflare/output/v1/` y Wrangler rechaza desplegar ese formato. `--prebuilt` reutiliza el build que ya corrió en el paso anterior (sin compilar dos veces). Para probar el comando sin desplegar: `npx cf deploy --prebuilt --dry-run`.
 
+   Si tu proyecto de Workers Builds no te deja cambiar el comando de deploy y sigue ejecutando `npx wrangler deploy`, el repositorio incluye un shim de compatibilidad en `tools/wrangler-shim` (instalado como dependencia local `wrangler` en `package.json`): `wrangler deploy` se redirige automáticamente a `cf deploy --prebuilt`. Para que funcione en Cloudflare hay que subir al repositorio `package.json`, `package-lock.json` y la carpeta `tools/wrangler-shim/`. Si en el log todavía aparece `The following package was not found and will be installed: wrangler@…`, es que el shim no llegó al repositorio.
+
 2. En Cloudflare → Workers & Pages → el Worker `blessed-home` → Settings → Domains & Routes, agrega el dominio personalizado `blessedhome.us` (y opcionalmente `www.blessedhome.us`).
 3. `shop.blessedhome.us` queda exactamente como está: no se toca DNS, SSL ni WordPress.
 4. No hace falta configurar caché especial.

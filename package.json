@@ -29,7 +29,8 @@
     "@types/react-dom": "^19.3.0",
     "cf": "^1.4.0",
     "playwright": "^1.66.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "file:tools/wrangler-shim"
   },
   "engines": {
     "node": ">=22.24.0"

@@ -1,0 +1,9 @@
+{
+  "name": "wrangler",
+  "version": "0.0.0-blessedhome-compat",
+  "private": true,
+  "description": "Compatibility shim: this project builds with @astrojs/cloudflare v15 and the Cloudflare CLI (cf). `wrangler deploy` delegates to `cf deploy --prebuilt`.",
+  "bin": {
+    "wrangler": "bin/wrangler.mjs"
+  }
+}
